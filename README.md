@@ -98,6 +98,25 @@ Two of those are the usual jobs for a new workstation. "addlocaladmin" adds a do
 
 This is `net localgroup Administrators` on the same machine. The members are Administrator, the local account AmedSamir, TEST\Domain Admins and TEST\IT-GROUP. The last line is the important one: TEST\IT-GROUP is a group from the domain, and it is now a member of the local Administrators group on this PC because the policy put it there. That is the difference between a policy that is only applied and a policy that actually changed something.
 
+I did the same job by hand with two small scripts, and they are in the [scripts](scripts) folder.
+
+[`scripts/domain-group.bat`](scripts/domain-group.bat) is one line:
+
+```
+net localgroup Administrators IT-GROUP /add
+```
+
+`net localgroup` is the Windows command that manages local groups on a machine. `Administrators` is the group on this PC that gives full control of it. `IT-GROUP` is a group from the domain, not a local account, so every member of IT-GROUP gets admin rights on this workstation. `/add` adds it. Nobody has to log in to the machine and click anything: the policy runs the line, and the IT staff have admin rights on the PC from then on.
+
+[`scripts/localadmin.bat`](scripts/localadmin.bat) is two lines and does the same thing with a local account:
+
+```
+net user itadmin ******** /add
+net localgroup Administrators itadmin /add
+```
+
+The first line creates a new local user called itadmin on this machine, with that password. The second line puts that new local account into the local Administrators group, so it can manage the PC. The password was removed before I published this, so put your own in place of the asterisks if you run it.
+
 ![Ping from the domain controller](images/ping-firewall.png)
 
 Windows blocks ping by default. These are two pings from the domain controller to the clients: PC-11 answers at 192.168.1.15 and PC-10 at 192.168.1.27, four packets each and no loss. Replies coming back means the firewall rule is really open on the machine, not only that the policy was applied.
