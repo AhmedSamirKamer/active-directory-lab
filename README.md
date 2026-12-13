@@ -84,6 +84,20 @@ I made a shortcut to the HR app and added it in the user settings of the HR poli
 
 This is the same policy on my other client, which runs Windows 11. The shortcut showed up there the same way after `gpupdate`. For me the point is not the link itself, it is that one policy put the shortcut on both machines, on two different versions of Windows, with no step on the client.
 
+## Settings for the computer, not the user
+
+Group Policy has two halves. The user settings follow the user to whatever machine they log in to, and the computer settings stay with the machine, whoever logs in.
+
+![gpresult for the computer](images/gpresult-computer-settings.png)
+
+This is `gpresult /r /scope computer` on PC-10, run as the administrator. It shows the machine's own settings: the computer is CN=PC-10 in the Computers OU, and the policies applied to it are Default Domain Policy, addlocaladmin, RM properties, Local admin USER and Allow ping traffic.
+
+Two of those are the usual jobs for a new workstation. "addlocaladmin" adds a domain group to the local Administrators group on the PC, so the IT staff can manage the machine without a local password. "Allow ping traffic" opens the firewall for ping, so the PC answers ping and I can check from the server that it is reachable.
+
+![Local Administrators group](images/local-admins-group.png)
+
+This is `net localgroup Administrators` on the same machine. The members are Administrator, the local account AmedSamir, TEST\Domain Admins and TEST\IT-GROUP. The last line is the important one: TEST\IT-GROUP is a group from the domain, and it is now a member of the local Administrators group on this PC because the policy put it there. That is the difference between a policy that is only applied and a policy that actually changed something.
+
 ## The Command Prompt rule
 
 This policy blocks the Command Prompt for users, so they cannot open it and run commands.
@@ -103,4 +117,5 @@ The picture above also shows where the restriction comes from. It is a Group Pol
 - A policy only reaches a user or a computer if the folder they sit in has the policy linked, and the link is enabled. `gpresult` is the fastest way to see what actually reached a machine.
 - A Deny on "Apply group policy" is a clean way to make one exception without moving a user out of their department folder.
 - Group Policy preferences can push things like shortcuts to many machines at once, and they need no script on the client.
+- Some settings belong to the user and some belong to the computer. `gpresult /r` shows the user half by default, and `/scope computer` shows the other half.
 - Testing a restriction and then switching it off is normal in a lab. Writing down why it is off is the part that stops it looking like a mistake.
