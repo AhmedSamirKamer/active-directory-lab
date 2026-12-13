@@ -9,7 +9,7 @@ I built a small Windows domain at home to practise the work of an IT support or 
 | Domain | test.local |
 | Domain controller | PDC, 192.168.1.2 |
 | Server | Windows Server 2025 Datacenter Evaluation |
-| Clients | PC-10 (Windows 10) and PC-11 (Windows 11) |
+| Clients | PC-10 at 192.168.1.27 (Windows 10) and PC-11 at 192.168.1.15 (Windows 11) |
 | Runs on | VMware Workstation on my laptop |
 
 The clients use PDC as their DNS server. That is how a Windows machine finds the domain when it joins it.
@@ -97,6 +97,10 @@ Two of those are the usual jobs for a new workstation. "addlocaladmin" adds a do
 ![Local Administrators group](images/local-admins-group.png)
 
 This is `net localgroup Administrators` on the same machine. The members are Administrator, the local account AmedSamir, TEST\Domain Admins and TEST\IT-GROUP. The last line is the important one: TEST\IT-GROUP is a group from the domain, and it is now a member of the local Administrators group on this PC because the policy put it there. That is the difference between a policy that is only applied and a policy that actually changed something.
+
+![Ping from the domain controller](images/ping-firewall.png)
+
+Windows blocks ping by default. These are two pings from the domain controller to the clients: PC-11 answers at 192.168.1.15 and PC-10 at 192.168.1.27, four packets each and no loss. Replies coming back means the firewall rule is really open on the machine, not only that the policy was applied.
 
 ## The Command Prompt rule
 
